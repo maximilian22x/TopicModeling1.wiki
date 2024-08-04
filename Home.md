@@ -34,4 +34,75 @@ warnings.filterwarnings('ignore', category=UserWarning)
 import pyLDAvis
 import pyLDAvis.lda_model
 pyLDAvis.enable_notebook()
+
+-------------------
+import pandas as pd
+import ast
+
+# Number of rows to import
+rows_import = 10000
+
+# Reading JSON files
+reviews_text = pd.read_json("../data/01_raw/yelp_academic_dataset_review.json", lines=True, nrows=rows_import)
+users = pd.read_json("../data/01_raw/yelp_academic_dataset_user.json", lines=True, nrows=rows_import)
+business = pd.read_json("../data/01_raw/yelp_academic_dataset_business.json", lines=True, nrows=rows_import)
+
+business = business[business['categories'].apply(lambda x: 'Restaurants' in x or 'Food' in x)]
+# reviews_text.columns
+
+reviews_business = reviews_text.merge(business, on="business_id")
+# reviews_business.columns
+
+reviews_business = reviews_business[["text", "votes", "type_y", "name", "votes", "stars_x"]]
+reviews_business.shape
+
+---------------------
+# # stemmer  = SnowballStemmer('english')   
+stemmer    = PorterStemmer()
+# # stemmer  = LancasterStemmer()
+# # stemmer  = RegexpStemmer('ing$|s$|e$|able$', min=1)
+# lemmatizer = WordNetLemmatizer()
+# # t = str.maketrans(dict.fromkeys(string.punctuation))        # special char removal
+
+def text_reinigen(text):
+    text = word_tokenize(text.lower())
+    stop_words = set(stopwords.words('english'))
+    text = [stemmer.stem(w) for w in text if not w in stop_words]
+    # text = [lemmatizer.lemmatize(w) for w in text if not w in stop_words]
+    text = [word for word in text if word.isalpha() and not word in stop_words]
+    return ' '.join(text)
+
+reviews_business = reviews_business.astype('str').map(str.lower)
+reviews_business['text'] = reviews_business['text'].str.strip()                                               # Strip whitespace
+reviews_business['text'] = reviews_business['text'].str.replace(r'[^a-zA-Z0-9 ]+', '', regex=True)            # Remove non-alphanumeric characters
+
+# #  ----- Clean the Text -----
+reviews_business['text'] = reviews_business['text'].apply(text_reinigen)
+
+print("(Rows, Columns) ", reviews_business.shape)
+reviews_business.head(1)
+
+------------------------------
+tokenizer = RegexpTokenizer(r'\w+')
+
+vect = CountVectorizer( lowercase = True,
+                        stop_words = 'english',
+                        ngram_range = (1,1),
+                        tokenizer = tokenizer.tokenize )
+
+reviews_business_tf = vect.fit_transform(reviews_business["text"])
+------------------------------
+
+n_topics = 10
+words_per_topic = 30
+
+# model = LatentDirichletAllocation(n_topics, learning_method='online', random_state = 42, max_iter = 1) 
+# model.fit_transform(reviews_business_tf)
+
+model = NMF(n_components = n_topics)
+model.fit(reviews_business_tf)
+pyLDAvis.lda_model.prepare(model, reviews_business_tf, vect, mds='tsne')
+
+------------------------------
+
 ```
