@@ -5,10 +5,9 @@ In this study, I employ a topic modelling technique, namely **Latent Dirichlet A
 Topic 1 is primarily concerned with food and the locations in which it is consumed, rather than a specific cuisine. The reviewers tend to focus on the location of the restaurant, which is a key aspect of Topic 2. However, there is no clear consensus on how to define this topic. Topics 3, 6 and 9 are clearly related to Mexican cuisine, with words such as salsa, Mexican and taco. Topic 4 is more indicative of Indian cuisine. However, the primary focus of Topic 1 is on food-related locations. 
 
 **The observation with NMF:** The topics are distributed more widely and are of a similar size. Topic 1 is focused on Mexican food. Topic 2 appears to focus more on the location and its appearance. Topics 4 and 6 are more focused on the shortcomings of the restaurants. Topics 7 and 8 are more focused on the order and waiting time procedures. Topic 9 focuses on the positive aspects of the locations, and Topic 10 on wine and cheese, which seem to be related. 
-
+# Implementation
 ![image](https://github.com/user-attachments/assets/8d9355a8-300b-4d9c-bfb6-5a33f894f556)
 
-# Implementation
 ```python
 import pandas as pd
 import numpy 
